@@ -7,6 +7,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Pesanan extends Model
 {
+    public function pesanWhatsapp(): HasMany
+{
+    return $this->hasMany(PesanWhatsapp::class);
+}
     protected $fillable = [
         'nomor_pesanan',
         'nama_pemesan',
@@ -15,6 +19,7 @@ class Pesanan extends Model
         'catatan',
         'total_harga',
         'status',
+        'kabari_whatsapp',
 
         // Kolom pembayaran Midtrans
         'status_bayar',
@@ -43,7 +48,8 @@ class Pesanan extends Model
         'batas_bayar'       => 'datetime',
         'dibayar_pada'      => 'datetime',
         'stok_dikembalikan' => 'boolean',
-        'ongkir' => 'integer',
+        'ongkir'            => 'integer',
+        'kabari_whatsapp'   => 'boolean',
     ];
 
     public function detailPesanans(): HasMany

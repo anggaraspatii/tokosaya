@@ -8,6 +8,7 @@ use App\Models\Pesanan;
 use App\Models\Produk;
 use App\Services\Keranjang;
 use App\Services\Midtrans;
+use App\Services\Notifikasi;
 use App\Services\RajaOngkir;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -60,6 +61,7 @@ class CheckoutController extends Controller
             'telepon' => ['required', 'string', 'max:30'],
             'alamat' => ['required', 'string', 'max:2000'],
             'catatan' => ['nullable', 'string', 'max:2000'],
+	    'kabari_whatsapp' => ['sometimes', 'boolean'],
 
             'provinsi_id' => [
                 'required',
@@ -170,7 +172,8 @@ class CheckoutController extends Controller
                 $items,
                 $validated,
                 $pengiriman,
-                $ongkir
+                $ongkir,
+		        $request,
             ) {
                 $dataProduk = [];
                 $subtotal = 0;
@@ -218,6 +221,7 @@ class CheckoutController extends Controller
 
                     'nama_pemesan' => $validated['nama_pemesan'],
                     'telepon' => $validated['telepon'],
+		    'kabari_whatsapp' => $request->boolean('kabari_whatsapp'),
                     'alamat' => $validated['alamat'],
                     'catatan' => $validated['catatan'] ?? null,
 
@@ -259,10 +263,17 @@ class CheckoutController extends Controller
             );
 
             // 11. Kosongkan keranjang setelah halaman pembayaran berhasil dibuat.
-            $keranjang->kosongkan();
+	    $keranjang->kosongkan();
 
-            // 12. Arahkan pembeli ke halaman pembayaran.
-            return redirect()->away($urlPembayaran);
+	   // 12. Kirim notifikasi WhatsApp jika pembeli memberikan persetujuan.
+    try {
+    app(Notifikasi::class)->pesananDibuat($pesanan);
+} catch (\Throwable $e) {
+    report($e);
+}
+
+    // 13. Arahkan pembeli ke halaman pembayaran.
+return redirect()->away($urlPembayaran);
 
         } catch (RuntimeException $e) {
 

@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use RuntimeException;
+use App\Services\Notifikasi;
 
 class Midtrans
 {
@@ -213,47 +214,41 @@ if ((int) round($pesanan->ongkir) > 0) {
  * Menerjemahkan status Midtrans menjadi status pembayaran.
  * Aman dijalankan berulang kali dan bersamaan.
  */
+
 public static function terapkan(Pesanan $pesanan, array $muatan): string
 {
-    return DB::transaction(function () use ($pesanan, $muatan) {
+    $jadiLunas = false;
 
-        // 1. Kunci baris pesanan agar tidak diproses bersamaan.
+    $hasil = DB::transaction(function () use (
+        $pesanan,
+        $muatan,
+        &$jadiLunas
+    ) {
+        // 1. Kunci baris pesanan.
         $pesanan = Pesanan::lockForUpdate()->findOrFail($pesanan->id);
 
         $lama = $pesanan->status_bayar;
 
-        // 2. Menerjemahkan status dari Midtrans.
+        // 2. Terjemahkan status dari Midtrans.
         $status = $muatan['transaction_status'] ?? '';
         $fraud = $muatan['fraud_status'] ?? '';
 
         $baru = match (true) {
             $status === 'settlement' => 'lunas',
-
             $status === 'capture' && $fraud === 'accept' => 'lunas',
-
             $status === 'capture' && $fraud === 'challenge' => 'pending',
-
             $status === 'capture' && $fraud === 'deny' => 'gagal',
-
             $status === 'pending' => 'pending',
-
             $status === 'expire' => 'kedaluwarsa',
-
             in_array($status, ['deny', 'cancel', 'failure'], true) => 'gagal',
-
-            // Status lain tidak diubah.
             default => $lama,
         };
 
-        // 3. Mencegah status pembayaran mundur.
-
-        // Pesanan yang sudah lunas tidak boleh berubah menjadi gagal
-        // hanya karena menerima notifikasi dengan status berbeda.
+        // 3. Cegah status pembayaran mundur.
         if ($lama === 'lunas') {
-        return 'lunas';
+            return 'lunas';
         }
 
-        // Gagal dan kedaluwarsa tidak boleh kembali menjadi pending.
         if (
             in_array($lama, ['gagal', 'kedaluwarsa'], true)
             && $baru === 'pending'
@@ -261,43 +256,42 @@ public static function terapkan(Pesanan $pesanan, array $muatan): string
             return $lama;
         }
 
-        // 4. Menerapkan status pembayaran.
+        // Tandai hanya transisi pertama menuju lunas.
+        if ($lama !== 'lunas' && $baru === 'lunas') {
+            $jadiLunas = true;
+        }
+
+        // 4. Terapkan status pembayaran.
         $pesanan->status_bayar = $baru;
 
         if ($baru === 'lunas') {
-
             $pesanan->metode_bayar = $muatan['payment_type'] ?? null;
-
             $pesanan->dibayar_pada = $pesanan->dibayar_pada ?? now();
 
-           // Pembayaran berhasil setelah pesanan dibatalkan
-// atau stok dikembalikan harus diperiksa admin.
-if (
-    $pesanan->stok_dikembalikan
-    || $pesanan->status === 'dibatalkan'
-) {
-    Log::critical('Pembayaran lunas pada pesanan yang sudah dibatalkan atau stok dikembalikan', [
-        'nomor_pesanan' => $pesanan->nomor_pesanan,
-        'status_pesanan' => $pesanan->status,
-        'status_bayar_sebelumnya' => $lama,
-        'order_id' => $muatan['order_id'] ?? null,
-    ]);
-}
+            if (
+                $pesanan->stok_dikembalikan
+                || $pesanan->status === 'dibatalkan'
+            ) {
+                Log::critical(
+                    'Pembayaran lunas pada pesanan yang sudah dibatalkan atau stok dikembalikan',
+                    [
+                        'nomor_pesanan' => $pesanan->nomor_pesanan,
+                        'status_pesanan' => $pesanan->status,
+                        'status_bayar_sebelumnya' => $lama,
+                        'order_id' => $muatan['order_id'] ?? null,
+                    ]
+                );
+            }
         }
 
         if (in_array($baru, ['gagal', 'kedaluwarsa'], true)) {
-
-            // Mengembalikan stok satu kali.
             $pesanan->kembalikanStok();
 
-            // Pesanan yang belum diproses ikut dibatalkan.
             if ($pesanan->status === 'baru') {
                 $pesanan->status = 'dibatalkan';
             }
 
-            // Pembalikan pembayaran dari Midtrans.
             if ($lama === 'lunas') {
-
                 $pesanan->dibayar_pada = null;
 
                 Log::warning('Pembayaran dibalik oleh Midtrans', [
@@ -310,6 +304,18 @@ if (
 
         return $baru;
     });
-}
 
+    // 5. Kirim notifikasi setelah transaksi database berhasil.
+    if ($jadiLunas) {
+        try {
+            app(Notifikasi::class)->pembayaranLunas(
+                $pesanan->fresh()
+            );
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
+    return $hasil;
 }
+};
