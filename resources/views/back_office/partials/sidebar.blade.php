@@ -65,6 +65,13 @@
         <p>Pesanan</p>
     </a>
 </li>
+<li class="nav-item">
+    <a href="{{ route('back-office.whatsapp.index') }}"
+       class="nav-link {{ request()->routeIs('back-office.whatsapp.*') ? 'active' : '' }}">
+        <i class="nav-icon bi bi-whatsapp"></i>
+        <p>Riwayat WhatsApp</p>
+    </a>
+</li>
                  <li class="nav-item">
                      <a href="./generate/theme.html" class="nav-link">
                          <i class="nav-icon bi bi-palette"></i>

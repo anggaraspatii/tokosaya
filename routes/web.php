@@ -14,6 +14,7 @@ use App\Http\Controllers\BackOffice\PesananController;
 use App\Http\Controllers\MidtransWebhookController;
 use App\Http\Controllers\MidtransController;
 use App\Http\Controllers\OngkirController;
+use App\Http\Controllers\BackOffice\PesanWhatsappController;
 
 // Halaman utama
 Route::get('/', function () {
@@ -122,6 +123,22 @@ Route::middleware('pastikan.admin')
         Route::get('/back-office-produk', function () {
             return view('back_office.produk.index');
         })->name('back-office-produk');
+
+                // Riwayat dan pengujian WhatsApp
+        Route::get('/whatsapp', [PesanWhatsappController::class, 'index'])
+            ->name('whatsapp.index');
+
+        Route::post('/whatsapp/{pesan}/kirim-ulang', [
+            PesanWhatsappController::class,
+            'kirimUlang',
+        ])->middleware('throttle:10,1')
+            ->name('whatsapp.kirim_ulang');
+
+        Route::post('/whatsapp/uji', [
+            PesanWhatsappController::class,
+            'kirimUji',
+        ])->middleware('throttle:5,1')
+            ->name('whatsapp.uji');
     });
 
 // Notifikasi pembayaran dari Midtrans
