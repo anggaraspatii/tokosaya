@@ -79,6 +79,24 @@
                     @enderror
                 </div>
 
+		                {{-- Persetujuan Notifikasi WhatsApp --}}
+                <div class="mb-5">
+                    <label class="flex items-start gap-2">
+                        <input
+                            type="checkbox"
+                            name="kabari_whatsapp"
+                            value="1"
+                            class="mt-1"
+                            {{ old('kabari_whatsapp') ? 'checked' : '' }}
+                        >
+
+                        <span class="text-sm text-gray-700">
+                            Saya bersedia menerima notifikasi transaksi melalui WhatsApp,
+                            seperti pesanan dibuat, pembayaran berhasil, dan pesanan dikirim.
+                        </span>
+                    </label>
+                </div>
+
                 {{-- Alamat Lengkap --}}
                 <div class="mb-5">
                     <label for="alamat" class="block font-semibold mb-2">
