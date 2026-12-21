@@ -79,6 +79,29 @@
                     @enderror
                 </div>
 
+                {{-- Email Pembeli --}}
+                {{-- Email Pembeli --}}
+<div class="mb-5">
+    <label for="email" class="block font-semibold mb-2">
+        Alamat Email
+    </label>
+
+    <input
+        type="email"
+        id="email"
+        name="email"
+        value="{{ old('email') }}"
+        class="w-full border rounded-lg px-4 py-3"
+        maxlength="255"
+        placeholder="contoh@gmail.com"
+        required
+    >
+
+    @error('email')
+        <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+    @enderror
+</div>
+
 		                {{-- Persetujuan Notifikasi WhatsApp --}}
                 <div class="mb-5">
                     <label class="flex items-start gap-2">
