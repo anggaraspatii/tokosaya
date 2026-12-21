@@ -15,6 +15,7 @@ use App\Http\Controllers\MidtransWebhookController;
 use App\Http\Controllers\MidtransController;
 use App\Http\Controllers\OngkirController;
 use App\Http\Controllers\BackOffice\PesanWhatsappController;
+use App\Http\Controllers\BackOffice\PesanEmailController;
 
 // Halaman utama
 Route::get('/', function () {
@@ -103,6 +104,13 @@ Route::middleware('pastikan.admin')
     ->prefix('back-office')
     ->name('back-office.')
     ->group(function () {
+
+        Route::get('/email', [PesanEmailController::class, 'index'])
+        ->name('email.index');
+
+        Route::post('/email/{email}/kirim-ulang', [PesanEmailController::class, 'kirimUlang'])
+        ->middleware('throttle:10,1')
+        ->name('email.kirim_ulang');
 
         Route::resource('produk', ProdukAdminController::class);
 

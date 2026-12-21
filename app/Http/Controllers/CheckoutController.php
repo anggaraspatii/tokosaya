@@ -59,6 +59,7 @@ class CheckoutController extends Controller
         $validated = $request->validate([
             'nama_pemesan' => ['required', 'string', 'max:255'],
             'telepon' => ['required', 'string', 'max:30'],
+            'email' => ['required', 'email', 'max:255'],
             'alamat' => ['required', 'string', 'max:2000'],
             'catatan' => ['nullable', 'string', 'max:2000'],
 	    'kabari_whatsapp' => ['sometimes', 'boolean'],
@@ -218,17 +219,17 @@ class CheckoutController extends Controller
                         . now()->format('YmdHis')
                         . '-'
                         . Str::upper(Str::random(5)),
+'nama_pemesan' => $validated['nama_pemesan'],
+'telepon' => $validated['telepon'],
+'email' => $validated['email'],
+'kabari_whatsapp' => $request->boolean('kabari_whatsapp'),
+'alamat' => $validated['alamat'],
+'catatan' => $validated['catatan'] ?? null,
 
-                    'nama_pemesan' => $validated['nama_pemesan'],
-                    'telepon' => $validated['telepon'],
-		    'kabari_whatsapp' => $request->boolean('kabari_whatsapp'),
-                    'alamat' => $validated['alamat'],
-                    'catatan' => $validated['catatan'] ?? null,
+'total_harga' => $totalHarga,
 
-                    'total_harga' => $totalHarga,
-
-                    'status' => 'baru',
-                    'status_bayar' => 'belum_bayar',
+'status' => 'baru',
+'status_bayar' => 'belum_bayar',
 
                 ], $pengiriman));
 

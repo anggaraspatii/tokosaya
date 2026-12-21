@@ -4,6 +4,9 @@ namespace App\Services;
 
 use App\Models\Pesanan;
 use App\Models\PesanWhatsapp;
+use App\Mail\PesananDiterima;
+use App\Mail\PembayaranLunas;
+use App\Mail\PesananDikirim;
 
 class Notifikasi
 {
@@ -21,6 +24,11 @@ class Notifikasi
             . "Terima kasih telah berbelanja!";
 
         $this->whatsappSekali($pesanan, 'pesanan_dibuat', $isi);
+        $this->emailSekali(
+        $pesanan,
+        'pesanan_dibuat',
+        new PesananDiterima($pesanan)
+        );
     }
 
     public function pembayaranLunas(Pesanan $pesanan): void
@@ -32,6 +40,11 @@ class Notifikasi
             . "Terima kasih atas pembayaran Anda!";
 
         $this->whatsappSekali($pesanan, 'pembayaran_lunas', $isi);
+        $this->emailSekali(
+        $pesanan,
+        'pembayaran_lunas',
+        new PembayaranLunas($pesanan)
+        );
     }
 
     public function pesananDikirim(Pesanan $pesanan): void
@@ -45,6 +58,11 @@ class Notifikasi
             . "Terima kasih telah berbelanja!";
 
         $this->whatsappSekali($pesanan, 'pesanan_dikirim', $isi);
+        $this->emailSekali(
+        $pesanan,
+        'pesanan_dikirim',
+        new PesananDikirim($pesanan)
+);
     }
 
     protected function whatsappSekali(
@@ -72,6 +90,32 @@ class Notifikasi
             $pesanan
         );
     }
+
+    protected function emailSekali(
+    Pesanan $pesanan,
+    string $jenis,
+    \Illuminate\Mail\Mailable $surat
+): void {
+    if (!$pesanan->email) {
+        return;
+    }
+
+    $sudahBerhasil = $pesanan->pesanEmail()
+        ->where('jenis', $jenis)
+        ->where('berhasil', true)
+        ->exists();
+
+    if ($sudahBerhasil) {
+        return;
+    }
+
+    Email::kirim(
+        $pesanan->email,
+        $surat,
+        $jenis,
+        $pesanan
+    );
+}
 
     protected function rupiah($jumlah): string
     {
