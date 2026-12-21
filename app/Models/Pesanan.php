@@ -11,10 +11,16 @@ class Pesanan extends Model
 {
     return $this->hasMany(PesanWhatsapp::class);
 }
+
+public function pesanEmail(): HasMany
+{
+    return $this->hasMany(PesanEmail::class);
+}
     protected $fillable = [
         'nomor_pesanan',
         'nama_pemesan',
         'telepon',
+        'email',
         'alamat',
         'catatan',
         'total_harga',
@@ -51,6 +57,7 @@ class Pesanan extends Model
         'ongkir'            => 'integer',
         'kabari_whatsapp'   => 'boolean',
     ];
+
 
     public function detailPesanans(): HasMany
     {
