@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Builder;
 
 class Pesanan extends Model
 {
@@ -104,5 +105,21 @@ public function kembalikanStok(): void
     // Tandai bahwa stok sudah dikembalikan.
     $this->stok_dikembalikan = true;
 }
+
+
+    /**
+     * Pesanan lunas yang belum dikirim atau diselesaikan.
+     */
+    public function scopePerluDikirim(Builder $query): Builder
+    {
+        return $query
+            ->where('status_bayar', 'lunas')
+            ->whereNotIn('status', [
+                'dikirim',
+                'selesai',
+                'dibatalkan',
+            ]);
+    }
+
 
 }
