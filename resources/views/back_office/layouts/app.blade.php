@@ -4,6 +4,9 @@
 
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    @stack('css')
     <title>AdminLTE v4 | Dashboard</title>
 
     <!--begin::Theme Init (prevents flash of incorrect theme on load, #6043)-->
@@ -391,6 +394,7 @@
         sparkline3.render();
     </script>
     <!--end::Script-->
+     @stack('js')
 </body>
 <!--end::Body-->
 
