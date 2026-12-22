@@ -3,6 +3,11 @@
 @section('judul-halaman', 'Dashboard')
 
 @section('konten')
+@push('css')
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@7.2.0/skeleton.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@7.2.0/themes/classic/theme.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@7.2.0/themes/classic/palette.css" rel="stylesheet">
+@endpush
 <div class="container-fluid">
 
     <div class="card">
@@ -50,4 +55,11 @@
     </div>
 
 </div>
+
+@push('js')
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@7.2.0/all/global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@7.2.0/themes/classic/global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@7.2.0/locales/id/global.js"></script>
+@endpush
+
 @endsection
