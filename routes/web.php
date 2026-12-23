@@ -89,6 +89,10 @@ Route::middleware('pastikan.admin')
 
         Route::get('/pesanan', [PesananController::class, 'index'])
     ->name('pesanan.index');
+    Route::get('/pesanan/tambah', [PesananController::class, 'create'])
+    ->name('pesanan.create');
+Route::post('/pesanan', [PesananController::class, 'store'])
+    ->name('pesanan.store');
     Route::get('/pesanan/{id}', [PesananController::class, 'show'])
     ->name('pesanan.show');
     Route::patch('/pesanan/{id}/status', [PesananController::class, 'updateStatus'])
@@ -97,6 +101,14 @@ Route::middleware('pastikan.admin')
             ->name('dashboard');
         Route::get('/agenda/data', [AgendaController::class, 'data'])
         ->name('agenda.data');
+        Route::post('/agenda', [AgendaController::class, 'store'])
+    ->name('agenda.store');
+    Route::put('/agenda/{agenda}', [AgendaController::class, 'update'])
+    ->name('agenda.update');
+    Route::delete('/agenda/{agenda}', [AgendaController::class, 'destroy'])
+    ->name('agenda.destroy');
+    Route::patch('/agenda/{agenda}/geser', [AgendaController::class, 'geser'])
+    ->name('agenda.geser');
 
         Route::get('/back-office-produk', function () {
             return view('back_office.produk.index');

@@ -6,9 +6,17 @@
 @section('konten')
 <div class="container-fluid py-4">
     <div class="card">
-        <div class="card-header">
-            <h3 class="card-title">Daftar Pesanan</h3>
-        </div>
+
+<div class="card-header d-flex justify-content-between align-items-center">
+    <h3 class="card-title mb-0">Daftar Pesanan</h3>
+
+    <a href="{{ route('back-office.pesanan.create') }}"
+       class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i>
+        Tambah Pesanan
+    </a>
+</div>
+
 
         <div class="card-body table-responsive">
             <table class="table table-bordered table-striped">

@@ -58,4 +58,66 @@ class AgendaController extends Controller
             $agendas->concat($pesanans)->values()
         );
     }
+
+    public function update(Request $request, Agenda $agenda)
+    {
+        $validated = $request->validate([
+            'judul' => ['required', 'string', 'max:100'],
+            'jenis' => ['required', 'in:promosi,pengiriman,lainnya'],
+            'tanggal_mulai' => ['required', 'date'],
+            'tanggal_selesai' => [
+                'required',
+                'date',
+                'after_or_equal:tanggal_mulai',
+            ],
+            'keterangan' => ['nullable', 'string'],
+        ]);
+
+        $agenda->update($validated);
+
+        return response()->json([
+            'message' => 'Agenda berhasil diperbarui.',
+            'event' => $agenda->fresh()->keKalender(),
+        ]);
+    }
+
+
+    public function destroy(Agenda $agenda)
+    {
+        $agenda->delete();
+
+        return response()->json([
+            'message' => 'Agenda berhasil dihapus.',
+        ]);
+    }
+
+public function geser(Request $request, Agenda $agenda)
+{
+    $validated = $request->validate([
+        'start' => ['required', 'date'],
+        'end' => ['required', 'date', 'after:start'],
+    ]);
+
+    $tanggalMulai = Carbon::parse($validated['start'])->toDateString();
+
+    $tanggalSelesai = Carbon::parse($validated['end'])
+        ->subDay()
+        ->toDateString();
+
+    if ($tanggalSelesai < $tanggalMulai) {
+        return response()->json([
+            'message' => 'Rentang tanggal agenda tidak valid.',
+        ], 422);
+    }
+
+    $agenda->update([
+        'tanggal_mulai' => $tanggalMulai,
+        'tanggal_selesai' => $tanggalSelesai,
+    ]);
+
+    return response()->json([
+        'message' => 'Jadwal agenda berhasil diperbarui.',
+        'event' => $agenda->fresh()->keKalender(),
+    ]);
+}
 }

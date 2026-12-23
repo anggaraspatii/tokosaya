@@ -71,4 +71,30 @@ class Agenda extends Model
             ],
         ];
     }
+
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'judul' => ['required', 'string', 'max:100'],
+            'jenis' => ['required', 'in:promosi,pengiriman,lainnya'],
+            'tanggal_mulai' => ['required', 'date'],
+            'tanggal_selesai' => [
+                'required',
+                'date',
+                'after_or_equal:tanggal_mulai',
+            ],
+            'keterangan' => ['nullable', 'string'],
+        ]);
+
+        $validated['user_id'] = auth()->id();
+
+        $agenda = Agenda::create($validated);
+
+        return response()->json([
+            'message' => 'Agenda berhasil ditambahkan.',
+            'event' => $agenda->keKalender(),
+        ], 201);
+    }
+
 }
