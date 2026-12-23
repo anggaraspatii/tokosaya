@@ -11,6 +11,7 @@ use App\Http\Controllers\BahasaController;
 use App\Http\Controllers\KeranjangController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\BackOffice\PesananController;
+use App\Http\Controllers\BackOffice\AgendaController;
 use App\Http\Controllers\MidtransWebhookController;
 use App\Http\Controllers\MidtransController;
 
@@ -94,6 +95,8 @@ Route::middleware('pastikan.admin')
     ->name('pesanan.update-status');
         Route::get('/dashboard', [DashboardController::class, 'index'])
             ->name('dashboard');
+        Route::get('/agenda/data', [AgendaController::class, 'data'])
+        ->name('agenda.data');
 
         Route::get('/back-office-produk', function () {
             return view('back_office.produk.index');
