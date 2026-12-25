@@ -64,6 +64,46 @@
         <i class="nav-icon bi bi-receipt"></i>
         <p>Pesanan</p>
     </a>
+
+<li class="nav-item">
+    <a href="{{ route('back-office.whatsapp.index') }}" class="nav-link">
+        <i class="nav-icon bi bi-whatsapp"></i>
+        <p>Riwayat WhatsApp</p>
+    </a>
+</li>
+
+<li class="nav-item">
+    <a href="{{ route('back-office.email.index') }}" class="nav-link">
+        <i class="nav-icon bi bi-envelope"></i>
+        <p>Riwayat Email</p>
+    </a>
+</li>
+
+</li>
+<li class="nav-item">
+    <a href="#" class="nav-link">
+        <i class="nav-icon bi bi-box-seam"></i>
+        <p>
+            Produk
+            <i class="nav-arrow bi bi-chevron-right"></i>
+        </p>
+    </a>
+
+    <ul class="nav nav-treeview">
+        <li class="nav-item">
+            <a href="{{ route('back-office.produk.index') }}" class="nav-link">
+                <i class="nav-icon bi bi-list-ul"></i>
+                <p>Daftar Produk</p>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="{{ route('back-office.produk.create') }}" class="nav-link">
+                <i class="nav-icon bi bi-plus-circle"></i>
+                <p>Tambah Produk</p>
+            </a>
+        </li>
+    </ul>
 </li>
                  <li class="nav-item">
                      <a href="./generate/theme.html" class="nav-link">
