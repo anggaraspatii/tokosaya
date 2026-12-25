@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Builder;
 
 class Pesanan extends Model
 {
@@ -11,12 +12,14 @@ class Pesanan extends Model
         'nomor_pesanan',
         'nama_pemesan',
         'telepon',
+        'email',
         'alamat',
         'catatan',
         'total_harga',
         'status',
+        'kabari_whatsapp',
 
-        // Kolom pembayaran Midtrans
+        // Pembayaran Midtrans
         'status_bayar',
         'midtrans_order_id',
         'midtrans_redirect_url',
@@ -24,12 +27,26 @@ class Pesanan extends Model
         'metode_bayar',
         'dibayar_pada',
         'stok_dikembalikan',
+
+        // Pengiriman RajaOngkir
+        'provinsi',
+        'kota',
+        'kode_pos',
+        'kecamatan',
+        'kecamatan_id',
+        'kurir',
+        'layanan_kurir',
+        'estimasi_kirim',
+        'berat_total',
+        'ongkir',
     ];
 
     protected $casts = [
         'batas_bayar'       => 'datetime',
         'dibayar_pada'      => 'datetime',
         'stok_dikembalikan' => 'boolean',
+        'ongkir'            => 'integer',
+        'kabari_whatsapp'   => 'boolean',
     ];
 
     public function detailPesanans(): HasMany
@@ -37,29 +54,35 @@ class Pesanan extends Model
         return $this->hasMany(DetailPesanan::class, 'pesanan_id');
     }
 
-    /** Riwayat notifikasi pembayaran pesanan ini */
     public function pembayaran()
     {
         return $this->hasMany(Pembayaran::class)->latest();
     }
 
-    /** Benar bila uangnya sudah masuk */
+    public function pesanWhatsapp(): HasMany
+    {
+        return $this->hasMany(PesanWhatsapp::class);
+    }
+
+    public function pesanEmail(): HasMany
+    {
+        return $this->hasMany(PesanEmail::class);
+    }
+
     public function sudahLunas(): bool
     {
         return $this->status_bayar === 'lunas';
     }
 
-    /** Benar bila pesanan ini masih boleh dibayar */
-  public function bisaDibayar(): bool
-{
-    return in_array($this->status_bayar, [
-        'belum_bayar',
-        'pending',
-    ], true)
-    && $this->status !== 'dibatalkan';
-}
+    public function bisaDibayar(): bool
+    {
+        return in_array($this->status_bayar, [
+            'belum_bayar',
+            'pending',
+        ], true)
+        && $this->status !== 'dibatalkan';
+    }
 
-    /** Label dan jenis warnanya */
     public function labelBayar(): array
     {
         return match ($this->status_bayar) {
@@ -71,38 +94,43 @@ class Pesanan extends Model
         };
     }
 
-/**
- * Mengembalikan stok produk ke etalase.
- * Stok hanya dikembalikan satu kali.
- * Method ini harus dipanggil di dalam DB::transaction().
- */
-public function kembalikanStok(): void
-{
-    // Jika stok sudah pernah dikembalikan, hentikan proses.
-    if ($this->stok_dikembalikan) {
-        return;
-    }
-
-    // Ambil detail barang pesanan.
-    $this->loadMissing('detailPesanans');
-
-    foreach ($this->detailPesanans as $baris) {
-
-        // Lewati jika produk sudah dihapus.
-        if (! $baris->produk_id) {
-            continue;
+    /**
+     * Mengembalikan stok produk satu kali.
+     */
+    public function kembalikanStok(): void
+    {
+        if ($this->stok_dikembalikan) {
+            return;
         }
 
-        // Kunci data produk agar tidak terjadi konflik stok.
-        $produk = Produk::lockForUpdate()->find($baris->produk_id);
+        $this->loadMissing('detailPesanans');
 
-        if ($produk) {
-            $produk->increment('stok', $baris->jumlah);
+        foreach ($this->detailPesanans as $baris) {
+            if (! $baris->produk_id) {
+                continue;
+            }
+
+            $produk = Produk::lockForUpdate()->find($baris->produk_id);
+
+            if ($produk) {
+                $produk->increment('stok', $baris->jumlah);
+            }
         }
+
+        $this->stok_dikembalikan = true;
     }
 
-    // Tandai bahwa stok sudah dikembalikan.
-    $this->stok_dikembalikan = true;
-}
-
+    /**
+     * Pesanan lunas yang belum dikirim atau diselesaikan.
+     */
+    public function scopePerluDikirim(Builder $query): Builder
+    {
+        return $query
+            ->where('status_bayar', 'lunas')
+            ->whereNotIn('status', [
+                'dikirim',
+                'selesai',
+                'dibatalkan',
+            ]);
+    }
 }

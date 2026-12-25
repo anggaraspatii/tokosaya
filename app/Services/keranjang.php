@@ -134,4 +134,13 @@ class Keranjang
         return (float) collect($this->semua())
             ->sum('subtotal');
     }
+
+    public function totalBerat(): int
+{
+    return (int) collect($this->semua())
+        ->sum(fn ($item) =>
+            ((int) ($item['produk']->berat ?? 0)) *
+            ((int) $item['jumlah'])
+        );
+}
 }
