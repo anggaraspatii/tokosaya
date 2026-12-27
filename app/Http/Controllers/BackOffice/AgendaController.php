@@ -66,6 +66,7 @@ public function store(Request $request)
                         ->toDateString(),
                     'allDay' => true,
                     'backgroundColor' => '#DC3545',
+                    'color' => '#DC3545',
                     'borderColor' => '#DC3545',
                     'editable' => false,
                     'url' => route('back-office.pesanan.show', $pesanan->id),
@@ -77,9 +78,39 @@ public function store(Request $request)
                 ];
             });
 
-        return response()->json(
-            $agendas->concat($pesanans)->values()
-        );
+        // Mengambil pesanan yang sudah dikirim.
+$pesananDikirim = Pesanan::where('status', 'dikirim')
+    ->whereNotNull('dikirim_pada')
+    ->where('dikirim_pada', '>=', $awal)
+    ->where('dikirim_pada', '<', $akhir)
+    ->get()
+    ->map(function ($pesanan) {
+        $tanggal = $pesanan->dikirim_pada->toDateString();
+
+        return [
+            'id' => 'dikirim-' . $pesanan->id,
+            'title' => 'Dikirim: ' . $pesanan->nomor_pesanan,
+            'start' => $tanggal,
+            'allDay' => true,
+            'backgroundColor' => '#E9ECEF',
+            'borderColor' => '#CED4DA',
+            'textColor' => '#000000',
+            'color' => '#E9ECEF',
+            'editable' => false,
+            'url' => route('back-office.pesanan.show', $pesanan->id),
+            'extendedProps' => [
+                'sumber' => 'pesanan_dikirim',
+                'locked' => true,
+            ],
+        ];
+    });
+
+    return response()->json(
+    $agendas
+        ->concat($pesanans)
+        ->concat($pesananDikirim)
+        ->values()
+    );
     }
 
     public function update(Request $request, Agenda $agenda)

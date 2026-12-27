@@ -120,7 +120,17 @@
                         value="{{ old('stok', 0) }}" min="0"
                         class="w-full border border-gray-300 rounded-lg px-4 py-3" required>
                 </div>
-
+                                <div class="mb-5">
+                    <label for="berat" class="block font-semibold text-gray-700 mb-2">
+                        Berat Produk (gram)
+                    </label>
+                    <input type="number" id="berat" name="berat"
+                        value="{{ old('berat', 250) }}" min="1"
+                        class="w-full border border-gray-300 rounded-lg px-4 py-3" required>
+                    <p class="text-sm text-gray-500 mt-1">
+                        Masukkan berat produk dalam gram, misalnya 250.
+                    </p>
+                </div>
                 <div class="mb-5">
                     <label for="gambar" class="block font-semibold text-gray-700 mb-2">
                         Gambar Produk

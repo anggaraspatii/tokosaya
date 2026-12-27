@@ -59,6 +59,17 @@
         </div>
 
         <div class="card-body">
+            <div class="form-check mb-3">
+    <input
+        class="form-check-input"
+        type="checkbox"
+        id="tampilkanPesananDikirim"
+        checked
+    >
+    <label class="form-check-label" for="tampilkanPesananDikirim">
+        Tampilkan Pesanan yang Sudah Dikirim
+    </label>
+</div>
             <div id="kalender"
                 data-url-data="{{ route('back-office.agenda.data') }}"
                 data-url-simpan="{{ route('back-office.agenda.store') }}"
