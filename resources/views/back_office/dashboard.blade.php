@@ -32,6 +32,11 @@
                 <i class="bi bi-receipt me-1"></i>
                 Daftar Pesanan
             </a>
+            <a href="{{ route('back-office.pengaturan-toko.edit') }}"
+               class="btn btn-warning">
+                <i class="bi bi-geo-alt me-1"></i>
+                Pengaturan Toko
+            </a>
         </div>
     </div>
 

@@ -17,6 +17,7 @@ use App\Http\Controllers\MidtransController;
 use App\Http\Controllers\BackOffice\PesanEmailController;
 use App\Http\Controllers\BackOffice\PesanWhatsappController;
 use App\Http\Controllers\OngkirController;
+use App\Http\Controllers\KontakController;
 
 Route::get('/', function () {
     $produk = Produk::with('kategori')
@@ -31,9 +32,8 @@ Route::get('/admin', function () {
     return view('back_office.dashboard');
 });
 
-Route::get('/kontak', function () {
-    return view('user_front.kontak');
-})->name('kontak');
+Route::get('/kontak', [KontakController::class, 'index'])
+    ->name('kontak');
 
 Route::get('/bahasa/{bahasa}', [BahasaController::class, 'ubah'])
     ->name('bahasa.ubah');
@@ -99,6 +99,15 @@ Route::middleware('pastikan.admin')
     ->name('back-office.')
     ->group(function () {
         Route::resource('produk', ProdukAdminController::class);
+        Route::get('/pengaturan-toko', [
+    \App\Http\Controllers\BackOffice\PengaturanTokoController::class,
+    'edit'
+])->name('pengaturan-toko.edit');
+
+Route::put('/pengaturan-toko', [
+    \App\Http\Controllers\BackOffice\PengaturanTokoController::class,
+    'update'
+])->name('pengaturan-toko.update');
 
         Route::get('/pesanan', [PesananController::class, 'index'])
     ->name('pesanan.index');
