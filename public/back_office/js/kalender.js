@@ -22,7 +22,6 @@ document.addEventListener("DOMContentLoaded", function () {
             week: "Minggu",
             list: "Agenda",
         },
-
         events: {
             url: kalenderEl.dataset.urlData,
             method: "GET",
@@ -31,6 +30,68 @@ document.addEventListener("DOMContentLoaded", function () {
             },
         },
 
+        eventSourceSuccess: function (content) {
+            const checkbox = document.getElementById("tampilkanPesananDikirim");
+
+            if (!checkbox || checkbox.checked) {
+                return content;
+            }
+
+            return content.filter(
+                (event) => event.extendedProps?.sumber !== "pesanan_dikirim",
+            );
+        },
+
+        eventDataTransform: function (eventData) {
+            if (eventData.extendedProps?.sumber === "pesanan_dikirim") {
+                eventData.backgroundColor = "#E9ECEF";
+                eventData.borderColor = "#CED4DA";
+                eventData.textColor = "#495057";
+            }
+
+            return eventData;
+        },
+
+        eventDidMount: function (info) {
+            const jenis = info.event.extendedProps.jenis;
+
+            const warnaAgenda = {
+                promosi: "#2E7D32",
+                pengiriman: "#1565C0",
+                lainnya: "#6C757D",
+            };
+
+            if (warnaAgenda[jenis]) {
+                info.el.style.setProperty(
+                    "background-color",
+                    warnaAgenda[jenis],
+                    "important",
+                );
+                info.el.style.setProperty(
+                    "border-color",
+                    warnaAgenda[jenis],
+                    "important",
+                );
+            }
+
+            if (info.event.extendedProps.sumber === "pesanan_dikirim") {
+                info.el.style.setProperty(
+                    "background-color",
+                    "#E9ECEF",
+                    "important",
+                );
+                info.el.style.setProperty(
+                    "border-color",
+                    "#CED4DA",
+                    "important",
+                );
+                info.el.style.setProperty("color", "#000000", "important");
+
+                info.el.querySelectorAll("*").forEach((el) => {
+                    el.style.setProperty("color", "#000000", "important");
+                });
+            }
+        },
         dateClick: function (info) {
             document.getElementById("formAgenda").reset();
 
@@ -103,6 +164,11 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     kalender.render();
+    document
+        .getElementById("tampilkanPesananDikirim")
+        .addEventListener("change", function () {
+            kalender.refetchEvents();
+        });
 
     // Menyimpan agenda
     document

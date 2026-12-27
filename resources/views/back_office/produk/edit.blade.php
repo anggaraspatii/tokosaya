@@ -95,7 +95,17 @@
                         class="w-full border rounded-lg p-3"
                         required>
                 </div>
-
+                <div class="mb-4">
+    <label class="block font-medium mb-2">Berat Produk (gram)</label>
+    <input type="number" name="berat"
+        value="{{ old('berat', $produk->berat) }}"
+        min="1"
+        class="w-full border rounded-lg p-3"
+        required>
+    <p class="text-sm text-gray-500 mt-1">
+        Masukkan berat produk dalam gram.
+    </p>
+</div>
                 <div class="mb-4">
                     <label class="block font-medium mb-2">Gambar Saat Ini</label>
 

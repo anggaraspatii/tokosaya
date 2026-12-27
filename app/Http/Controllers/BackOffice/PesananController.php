@@ -95,12 +95,12 @@ class PesananController extends Controller
             }
 
             if (
-                $statusLama !== 'dikirim'
-                && $request->status === 'dikirim'
+            $statusLama !== 'dikirim'
+            && $request->status === 'dikirim'
             ) {
-                $jadiDikirim = true;
+            $jadiDikirim = true;
+            $pesanan->dikirim_pada = now();
             }
-
             $pesanan->status = $request->status;
             $pesanan->save();
 

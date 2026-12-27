@@ -26,6 +26,7 @@ class Pesanan extends Model
         'batas_bayar',
         'metode_bayar',
         'dibayar_pada',
+
         'stok_dikembalikan',
 
         // Pengiriman RajaOngkir
@@ -44,6 +45,7 @@ class Pesanan extends Model
     protected $casts = [
         'batas_bayar'       => 'datetime',
         'dibayar_pada'      => 'datetime',
+        'dikirim_pada'      => 'datetime',
         'stok_dikembalikan' => 'boolean',
         'ongkir'            => 'integer',
         'kabari_whatsapp'   => 'boolean',
